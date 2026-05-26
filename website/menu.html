@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu | Foodie</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="container section">
+    <a href="restaurants.html" style="color:var(--primary);font-weight:500;font-size:0.9rem">← Back to restaurants</a>
+    <div id="restaurantBanner" style="margin-top:1rem"></div>
+    <h2 class="section-title" style="margin:1.5rem 0 1rem">Menu</h2>
+    <div class="food-grid" id="menuFoods"></div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initPage('restaurants');
+    const r = getRestaurant(new URLSearchParams(location.search).get('id'));
+    if (!r) {
+      document.querySelector('main').innerHTML = '<div class="empty-state"><h3>Restaurant not found</h3><a href="restaurants.html" class="btn btn-primary">Browse restaurants</a></div>';
+    } else {
+      document.title = r.name + ' | Foodie';
+      document.getElementById('restaurantBanner').innerHTML = `
+        <div class="restaurant-banner">
+          <div class="restaurant-banner-img" style="background-image:url('${r.image}')"></div>
+          <div class="restaurant-banner-body">
+            <h1>${r.name}</h1>
+            <div class="restaurant-meta">
+              <span class="rating">★ ${r.rating}</span>
+              <span>${r.delivery_time}</span>
+            </div>
+            <p style="color:var(--gray);margin-top:0.5rem">${r.description}</p>
+          </div>
+        </div>`;
+      const el = document.getElementById('menuFoods');
+      const foods = getFoodsByRestaurant(r.id);
+      el.innerHTML = foods.length ? foods.map(renderFoodCard).join('') : '<p>No menu items.</p>';
+      bindFoodCardActions(el);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodie — Order Food Online</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1>Craving something delicious? We deliver.</h1>
+          <p>Discover top restaurants and get your favourite meals delivered fast.</p>
+          <form class="search-bar" action="restaurants.html" method="get">
+            <input type="search" name="q" placeholder="Search restaurants or dishes...">
+            <button type="submit">Search</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title" style="margin-bottom:1.5rem">What's on your mind?</h2>
+        <div class="category-grid" id="homeCategories"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Popular restaurants</h2>
+          <a href="restaurants.html" class="section-link">See all →</a>
+        </div>
+        <div class="restaurant-grid" id="homeRestaurants"></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <h2 class="section-title" style="margin-bottom:1.5rem">Top picks for you</h2>
+        <div class="food-grid" id="homeFoods"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initPage('home');
+    document.getElementById('homeCategories').innerHTML = APP_DATA.categories.map(c => `
+      <a href="restaurants.html?category=${c.id}" class="category-card">
+        <div class="category-icon" style="background:${c.color}22">${c.icon}</div>
+        <span>${c.name}</span>
+      </a>`).join('');
+    document.getElementById('homeRestaurants').innerHTML = APP_DATA.restaurants.slice(0, 4).map(renderRestaurantCard).join('');
+    const foodsEl = document.getElementById('homeFoods');
+    foodsEl.innerHTML = APP_DATA.foods.slice(0, 6).map(renderFoodCard).join('');
+    bindFoodCardActions(foodsEl);
+  </script>
+</body>
+</html>

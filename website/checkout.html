@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Foodie</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container"><h1>Checkout</h1><p>Confirm delivery & place order</p></div>
+    </div>
+    <section class="section" style="padding-top:0">
+      <div class="container" id="checkoutBox"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initPage('');
+    if (!getCart().length) {
+      location.href = 'cart.html';
+    } else if (!isLoggedIn()) {
+      location.href = 'login.html?redirect=checkout.html';
+    } else {
+    const user = getCurrentUser();
+    const items = getCartDetails();
+    const restaurant = items[0].restaurant;
+    const total = getCartTotal();
+
+    document.getElementById('checkoutBox').innerHTML = `<div class="cart-layout">
+      <div class="profile-form-card">
+        <h2 style="margin-bottom:1rem;font-size:1.1rem">Delivery details</h2>
+        <form id="checkoutForm">
+          <div class="form-group"><label>Name</label><input id="name" value="${user?.name || ''}" required></div>
+          <div class="form-group"><label>Phone</label><input id="phone" value="${user?.phone || ''}" required></div>
+          <div class="form-group"><label>Address</label><textarea id="address" rows="3" required>${user?.address || ''}</textarea></div>
+          <div class="form-group"><label>Payment</label>
+            <select id="payment"><option value="cod">Cash on Delivery</option><option value="online">Online</option></select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Place order</button>
+        </form>
+      </div>
+      <div class="cart-summary">
+        <h3>Order summary</h3>
+        <p style="font-weight:600;margin-bottom:0.75rem">${restaurant.name}</p>
+        ${items.map(i => `<div class="summary-row"><span>${i.food.name} × ${i.quantity}</span><span>${formatPrice(i.lineTotal)}</span></div>`).join('')}
+        <div class="summary-row total"><span>Total</span><span>${formatPrice(total)}</span></div>
+      </div>
+    </div>`;
+
+    document.getElementById('checkoutForm').onsubmit = (e) => {
+      e.preventDefault();
+      const address = document.getElementById('address').value.trim();
+      if (!address) return showToast('Enter delivery address');
+      saveOrder({
+        customer_name: document.getElementById('name').value,
+        restaurant_name: restaurant.name,
+        items: items.map(i => ({ food_name: i.food.name, quantity: i.quantity, price: i.food.price })),
+        total,
+        delivery_address: address,
+        payment_method: document.getElementById('payment').value,
+        status: 'pending'
+      });
+      user.address = address;
+      user.phone = document.getElementById('phone').value;
+      user.name = document.getElementById('name').value;
+      setCurrentUser(user);
+      clearCart();
+      location.href = 'orders.html?placed=1';
+    };
+    }
+  </script>
+</body>
+</html>

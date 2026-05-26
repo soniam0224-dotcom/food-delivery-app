@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile | Foodie</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container"><h1>My profile</h1></div>
+    </div>
+    <section class="section" style="padding-top:0">
+      <div class="container" id="profileBox"></div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    initPage('profile');
+    if (!isLoggedIn()) {
+      location.href = 'login.html?redirect=profile.html';
+    } else {
+    const user = getCurrentUser();
+    const initial = (user.name || 'U')[0].toUpperCase();
+
+    document.getElementById('profileBox').innerHTML = `<div class="profile-grid">
+      <aside class="profile-sidebar">
+        <div class="profile-avatar">${initial}</div>
+        <h3>${user.name}</h3>
+        <p>${user.email}</p>
+      </aside>
+      <div class="profile-form-card">
+        <h2 style="margin-bottom:1rem;font-size:1.1rem">Edit profile</h2>
+        <form id="profileForm">
+          <div class="form-group"><label>Name</label><input id="name" value="${user.name || ''}" required></div>
+          <div class="form-group"><label>Email</label><input value="${user.email}" readonly style="background:var(--light-gray)"></div>
+          <div class="form-group"><label>Phone</label><input id="phone" value="${user.phone || ''}"></div>
+          <div class="form-group"><label>Address</label><textarea id="address" rows="3">${user.address || ''}</textarea></div>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+      </div>
+    </div>`;
+
+    document.getElementById('profileForm').onsubmit = (e) => {
+      e.preventDefault();
+      user.name = document.getElementById('name').value.trim();
+      user.phone = document.getElementById('phone').value.trim();
+      user.address = document.getElementById('address').value.trim();
+      setCurrentUser(user);
+      showToast('Saved!');
+    };
+    }
+  </script>
+</body>
+</html>
